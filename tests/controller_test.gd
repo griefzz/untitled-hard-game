@@ -1,8 +1,5 @@
-extends Node
+extends "res://tests/input_test.gd"
 ## Plays the wizard with fake controller input and checks that each control works.
-
-var _failures := 0
-
 
 func _ready() -> void:
 	Net.players[1] = {"name": "Test", "hero": Hero.Kind.WIZARD}
@@ -48,30 +45,4 @@ func _ready() -> void:
 	await _wait(5)
 	_check("releasing the right trigger drops the box", level.prop_held_by(1) == null)
 
-	print("CONTROLLER %s" % ("PASS" if _failures == 0 else "FAIL"))
-	get_tree().quit(_failures)
-
-
-func _wait(ticks: int) -> void:
-	for i in ticks:
-		await get_tree().physics_frame
-
-
-func _move_stick(axis: JoyAxis, value: float) -> void:
-	var event := InputEventJoypadMotion.new()
-	event.axis = axis
-	event.axis_value = value
-	Input.parse_input_event(event)
-
-
-func _press(button: JoyButton, pressed: bool) -> void:
-	var event := InputEventJoypadButton.new()
-	event.button_index = button
-	event.pressed = pressed
-	Input.parse_input_event(event)
-
-
-func _check(what: String, passed: bool) -> void:
-	print("%s: %s" % ["ok" if passed else "FAILED", what])
-	if not passed:
-		_failures += 1
+	_finish()

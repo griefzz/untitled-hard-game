@@ -9,6 +9,7 @@ This is an early prototype with one grey test level.
 ## Ground rules
 
 - **Co-op from day one.** The game needs at least three players, and there is no solo mode.
+  Testing a level alone is only possible when running from Godot.
 - **Controllers from day one.** Every feature has to work on a controller as well as on a
   keyboard and mouse.
 - **It stays hard and a little janky.** Boxes hurt anyone they hit, whoever threw them.
@@ -20,6 +21,11 @@ This is an early prototype with one grey test level.
 2. Download [Godot 4.7.2](https://github.com/godotengine/godot/releases/tag/4.7.2-stable).
    Use the standard version, not the .NET one. Everyone should use the same version.
 3. Open `project.godot` in Godot and press F5.
+
+## Testing alone
+
+Choose **Test alone** in the menu, or open a level in the editor and press F6 to go straight
+into it. Press Q or the right bumper to change hero.
 
 ## Playing together
 
@@ -38,6 +44,9 @@ as "Spacewar".
 | Jump | A | Space |
 | Primary | Right trigger | Left click |
 | Secondary | Left trigger | Right click |
+| Menu | Start | Escape |
+| Select or go back in a menu | A or B | Enter or Escape |
+| Change hero (testing alone) | Right bumper | Q |
 
 - **Wizard:** secondary conjures a box. Hold primary to move a box, and release to throw it.
 - **Knight:** primary shoves boxes hard. Hold secondary to block with the shield.

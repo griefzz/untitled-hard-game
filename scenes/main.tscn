@@ -63,6 +63,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Join directly (testing)"
 
+[node name="TestAlone" type="Button" parent="Menu/Center/Column/StartMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Test alone"
+
 [node name="Quit" type="Button" parent="Menu/Center/Column/StartMenu"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -80,6 +86,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Menu/Center/Column/LobbyMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Resume"
 
 [node name="ChangeHero" type="Button" parent="Menu/Center/Column/LobbyMenu"]
 unique_name_in_owner = true

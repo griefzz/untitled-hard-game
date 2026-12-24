@@ -5,6 +5,8 @@ extends Node3D
 ## Emitted on the host when every hero is dead.
 signal wiped
 
+const RESTART_DELAY := 2.5
+
 const HERO_SCENE := preload("res://scenes/hero.tscn")
 const PROP_SCENE := preload("res://scenes/prop.tscn")
 
@@ -28,6 +30,8 @@ const HINTS: Array[String] = [
 
 ## False until every PC has loaded the level.
 var running := false
+## The game keeps going while the menu is open, but the hero ignores the controls.
+var menu_open := false
 var heroes: Dictionary[int, Hero] = {}
 var props: Dictionary[int, Prop] = {}
 
@@ -41,6 +45,12 @@ var _tick := 0
 
 
 func _ready() -> void:
+	# Pressing F6 in the editor runs a level by itself, which starts a test alone.
+	if get_tree().current_scene == self:
+		if not Net.in_session():
+			Net.start_test_alone()
+		wiped.connect(_reload_scene, CONNECT_ONE_SHOT)
+
 	Net.hero_state_received.connect(_on_hero_state_received)
 	Net.prop_states_received.connect(_on_prop_states_received)
 	Net.request_received.connect(_on_request_received)
@@ -64,6 +74,8 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if not running:
 		return
+	if Net.testing_alone and not menu_open and Input.is_action_just_pressed(&"switch_hero"):
+		_switch_hero()
 	_tick += 1
 	if multiplayer.is_server():
 		_remove_fallen_props()
@@ -153,6 +165,21 @@ func _drop_held(peer_id: int) -> void:
 		_set_holder.rpc(prop.id, 0, prop.epoch + 1, prop.flat_position(), prop.global_rotation.z, Vector2.ZERO, 0.0)
 
 
+## Only used while testing alone. The choice is kept when the level restarts.
+func _switch_hero() -> void:
+	var hero := local_hero()
+	if hero.dead:
+		return
+	_drop_held(hero.peer_id)
+	hero.set_kind((hero.kind + 1) % Net.HERO_COUNT as Hero.Kind)
+	Net.players[hero.peer_id]["hero"] = hero.kind
+
+
+func _reload_scene() -> void:
+	await get_tree().create_timer(RESTART_DELAY).timeout
+	get_tree().reload_current_scene()
+
+
 func _register_prop(prop: Prop, id: int) -> void:
 	prop.id = id
 	props[id] = prop
@@ -165,6 +192,8 @@ func _update_hud(hero: Hero) -> void:
 		lines.append("%s (%s): %s" % [Net.players.get(other.peer_id, {}).get("name", "?"), Hero.KIND_NAMES[other.kind], condition])
 	lines.append("")
 	lines.append(HINTS[hero.kind])
+	if Net.testing_alone:
+		lines.append("Testing alone: press Q or the right bumper to change hero")
 	if not running:
 		lines.append("Waiting for everyone to load...")
 	_hud.text = "\n".join(lines)

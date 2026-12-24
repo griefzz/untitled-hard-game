@@ -104,17 +104,32 @@ third_player_leaves() {
 	fi
 }
 
-controller() {
-	timeout 60 "$GODOT" --headless --path . res://tests/controller_test.tscn > "$LOGS/controller.log" 2>&1
-	if grep -q "CONTROLLER PASS" "$LOGS/controller.log" && ! grep -q "ERROR" "$LOGS/controller.log"; then
-		echo "PASS controller"
+# input_test NAME [options]
+input_test() {
+	local name=$1; shift
+	timeout 60 "$GODOT" --headless --path . "res://tests/${name}_test.tscn" "$@" > "$LOGS/$name.log" 2>&1
+	if grep -q "TEST PASS" "$LOGS/$name.log" && ! has_errors "$LOGS/$name.log"; then
+		echo "PASS $name"
 	else
-		echo "FAIL controller"; grep -E "FAILED|ERROR" "$LOGS/controller.log"; touch "$LOGS/failed"
+		echo "FAIL $name"; grep -E "FAILED|ERROR" "$LOGS/$name.log"; touch "$LOGS/failed"
+	fi
+}
+
+controller() { input_test controller; }
+alone() { input_test alone -- --alone; }
+
+# Runs the level by itself, as F6 does in the editor.
+level_scene() {
+	timeout 60 "$GODOT" --headless --path . --quit-after 600 res://scenes/level.tscn > "$LOGS/level_scene.log" 2>&1
+	if [ $? = 0 ] && ! has_errors "$LOGS/level_scene.log"; then
+		echo "PASS level_scene"
+	else
+		echo "FAIL level_scene"; grep -E "ERROR" "$LOGS/level_scene.log"; touch "$LOGS/failed"
 	fi
 }
 
 rm -f "$LOGS/failed"
-for match in ${ONLY:-remote_wizard wipe_with_high_lag fourth_player_leaves third_player_leaves controller}; do
+for match in ${ONLY:-remote_wizard wipe_with_high_lag fourth_player_leaves third_player_leaves controller alone level_scene}; do
 	"$match" &
 done
 wait

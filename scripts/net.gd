@@ -22,6 +22,8 @@ var players: Dictionary[int, Dictionary] = {}
 var local_name := "Player"
 ## The hero this player asks for when joining, or -1 for whichever one is missing.
 var preferred_hero := -1
+## True while one person tries out a level. The real game always needs MIN_PLAYERS.
+var testing_alone := false
 var steam_ready := false
 var lobby_id := 0
 
@@ -90,6 +92,12 @@ func join_direct(address: String, port: int = DEFAULT_PORT) -> void:
 	status_changed.emit("Connecting to %s..." % address)
 
 
+func start_test_alone() -> void:
+	testing_alone = true
+	players.clear()
+	players[1] = {"name": local_name, "hero": maxi(preferred_hero, 0)}
+
+
 func leave(reason: String = "") -> void:
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -97,6 +105,7 @@ func leave(reason: String = "") -> void:
 		Steam.leaveLobby(lobby_id)
 		lobby_id = 0
 	players.clear()
+	testing_alone = false
 	session_ended.emit()
 	status_changed.emit(reason)
 
@@ -105,9 +114,13 @@ func in_session() -> bool:
 	return not players.is_empty()
 
 
+func has_enough_players() -> bool:
+	return testing_alone or players.size() >= MIN_PLAYERS
+
+
 ## The game needs enough players, and at least one of each hero.
 func can_start() -> bool:
-	return players.size() >= MIN_PLAYERS and _missing_hero() == -1
+	return testing_alone or (has_enough_players() and _missing_hero() == -1)
 
 
 ## Stops new players from joining while a level is running.

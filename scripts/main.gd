@@ -3,6 +3,7 @@ extends Node
 ## Shows the menu and lobby, and loads or restarts the level for everyone.
 ##
 ## Options for testing go after "--" on the command line:
+##   --alone             Start the level with one player.
 ##   --host              Host directly instead of through Steam.
 ##   --host=local        The same, but only this PC can join.
 ##   --join=ADDRESS      Join a direct host.
@@ -17,7 +18,6 @@ extends Node
 ##   --screenshot=FILE   Save a picture. Use --screenshot-at=N to choose when.
 
 const LEVEL_SCENE := preload("res://scenes/level.tscn")
-const RESTART_DELAY := 2.5
 ## Bots stand still for this long before the report so that the boxes settle.
 const SETTLE_TIME := 5.0
 
@@ -34,6 +34,8 @@ var _hits := 0
 @onready var _address: LineEdit = %Address
 @onready var _player_list: Label = %PlayerList
 @onready var _host_steam: Button = %HostSteam
+@onready var _test_alone: Button = %TestAlone
+@onready var _resume: Button = %Resume
 @onready var _invite: Button = %Invite
 @onready var _change_hero: Button = %ChangeHero
 @onready var _start: Button = %Start
@@ -44,6 +46,10 @@ func _ready() -> void:
 	Net.players_changed.connect(_on_players_changed)
 	Net.session_ended.connect(_on_session_ended)
 	_host_steam.pressed.connect(Net.host_steam)
+	_test_alone.pressed.connect(_start_alone)
+	# A finished release does not offer this, because the game needs three players.
+	_test_alone.visible = OS.is_debug_build()
+	_resume.pressed.connect(_close_menu)
 	%HostDirect.pressed.connect(func() -> void: Net.host_direct())
 	%JoinDirect.pressed.connect(func() -> void: Net.join_direct(_address.text.strip_edges()))
 	%Quit.pressed.connect(get_tree().quit)
@@ -54,7 +60,9 @@ func _ready() -> void:
 
 	_read_options()
 	_show_menu()
-	if _options.has("host"):
+	if _options.has("alone"):
+		_start_alone()
+	elif _options.has("host"):
 		Net.host_direct(int(_options.get("port", str(Net.DEFAULT_PORT))), _options["host"] == "local")
 	elif _options.has("join"):
 		Net.join_direct(_options["join"], int(_options.get("port", str(Net.DEFAULT_PORT))))
@@ -62,6 +70,27 @@ func _ready() -> void:
 		Net.start_steam()
 		_host_steam.disabled = not Net.steam_ready
 		_join_from_invite()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if level == null:
+		return
+	if level.menu_open:
+		if event.is_action_pressed(&"pause") or event.is_action_pressed(&"ui_cancel"):
+			_close_menu()
+	elif event.is_action_pressed(&"pause"):
+		level.menu_open = true
+		_show_menu()
+
+
+func _close_menu() -> void:
+	level.menu_open = false
+	_menu.hide()
+
+
+func _start_alone() -> void:
+	Net.start_test_alone()
+	start_level()
 
 
 ## Only the host calls this.
@@ -95,10 +124,15 @@ func _show_menu() -> void:
 	_start_menu.visible = not in_session
 	_lobby_menu.visible = in_session
 	if in_session:
-		_invite.visible = Net.lobby_id != 0
-		_start.visible = multiplayer.is_server()
+		var in_level := level != null
+		_resume.visible = in_level
+		_change_hero.visible = not in_level
+		_invite.visible = Net.lobby_id != 0 and not in_level
+		_start.visible = multiplayer.is_server() and not in_level
 		_start.disabled = not Net.can_start()
-		if get_viewport().gui_get_focus_owner() == null:
+		if in_level:
+			_resume.grab_focus()
+		elif get_viewport().gui_get_focus_owner() == null:
 			_change_hero.grab_focus()
 	elif _host_steam.disabled:
 		%HostDirect.grab_focus()
@@ -118,7 +152,7 @@ func _on_players_changed() -> void:
 		for peer_id: int in level.heroes.keys():
 			if not Net.players.has(peer_id):
 				level.remove_player(peer_id)
-		if Net.players.size() < Net.MIN_PLAYERS:
+		if not Net.has_enough_players():
 			_close_level()
 	if level == null:
 		_show_menu()
@@ -162,7 +196,7 @@ func _load_level() -> void:
 func _on_level_wiped() -> void:
 	_wipes += 1
 	var wiped_level := level
-	await get_tree().create_timer(RESTART_DELAY).timeout
+	await get_tree().create_timer(Level.RESTART_DELAY).timeout
 	if level != null and level == wiped_level:
 		_load_level.rpc()
 

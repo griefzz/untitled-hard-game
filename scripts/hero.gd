@@ -88,13 +88,18 @@ func setup(new_peer_id: int, new_kind: Kind, new_level: Level) -> void:
 
 
 func _ready() -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = COLORS[kind]
-	_model.material_override = material
+	set_kind(kind)
 	_label.text = Net.players[peer_id]["name"]
 	_aim_marker.visible = is_multiplayer_authority()
 	_target_position = flat_position()
 	aim_point = center() + _aim_offset
+
+
+func set_kind(new_kind: Kind) -> void:
+	kind = new_kind
+	var material := StandardMaterial3D.new()
+	material.albedo_color = COLORS[kind]
+	_model.material_override = material
 
 
 func _physics_process(delta: float) -> void:
@@ -145,6 +150,16 @@ func hurt(amount: float) -> void:
 
 
 func _read_input(delta: float) -> void:
+	if level.menu_open:
+		wish_x = 0.0
+		jump_pressed = false
+		jump_held = false
+		primary_pressed = false
+		primary_held = false
+		secondary_pressed = false
+		secondary_held = false
+		return
+
 	wish_x = Input.get_axis(&"move_left", &"move_right")
 	jump_pressed = Input.is_action_just_pressed(&"jump")
 	jump_held = Input.is_action_pressed(&"jump")
