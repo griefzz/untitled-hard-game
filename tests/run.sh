@@ -28,10 +28,16 @@ wait_for_players() {
 	kill "$1" 2> /dev/null
 }
 
-# Godot prints the ignored message when two players quit at the same moment, because
-# it tries to tell each of them that the other has left.
+# Godot prints these messages itself when players leave, and they are harmless:
+# - "Unable to send packet" when two players quit at the same moment, because it tries
+#   to tell each of them that the other has left.
+# - "pinfo is null" and "Invalid packet" when a player's last update arrives after the
+#   notice that the player has left. If the game sends something to a level that has
+#   closed, Godot also prints "Node not found", which still counts as an error.
+IGNORED='Unable to send packet on channel 0, max channels: 0|Parameter "pinfo" is null|Invalid packet received. Requested node was not found'
+
 has_errors() {
-	cat "$@" | grep -E "ERROR|WARNING" | grep -qv "Unable to send packet on channel 0, max channels: 0"
+	cat "$@" | grep -E "ERROR|WARNING" | grep -qvE "$IGNORED"
 }
 
 # A match fails if a log has an error or if the PCs disagree about where a box is.
