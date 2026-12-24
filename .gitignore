@@ -1,0 +1,22 @@
+# Godot
+.godot/
+*.translation
+export_credentials.cfg
+
+# Builds
+builds/
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Logs and local files
+*.log
+.env
+.claude/settings.local.json
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="Menu" type="CanvasLayer" parent="."]
+
+[node name="Center" type="CenterContainer" parent="Menu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Menu/Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Menu/Center/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Untitled Hard Game"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="Menu/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StartMenu" type="VBoxContainer" parent="Menu/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HostSteam" type="Button" parent="Menu/Center/Column/StartMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Host with Steam"
+
+[node name="HostDirect" type="Button" parent="Menu/Center/Column/StartMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Host directly (testing)"
+
+[node name="Address" type="LineEdit" parent="Menu/Center/Column/StartMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "127.0.0.1"
+placeholder_text = "Host address"
+alignment = 1
+
+[node name="JoinDirect" type="Button" parent="Menu/Center/Column/StartMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Join directly (testing)"
+
+[node name="Quit" type="Button" parent="Menu/Center/Column/StartMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Quit"
+
+[node name="LobbyMenu" type="VBoxContainer" parent="Menu/Center/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PlayerList" type="Label" parent="Menu/Center/Column/LobbyMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="ChangeHero" type="Button" parent="Menu/Center/Column/LobbyMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Change hero"
+
+[node name="Invite" type="Button" parent="Menu/Center/Column/LobbyMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Invite friends"
+
+[node name="Start" type="Button" parent="Menu/Center/Column/LobbyMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Start"
+
+[node name="Leave" type="Button" parent="Menu/Center/Column/LobbyMenu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Leave"
